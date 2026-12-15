@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="How a personal money tracker was built in about sixteen weeks: one number for what is still free to spend this month, an assistant that never calculates, and money logic kept in the database. All screens use invented data.">
+<meta property="og:title" content="Masraf case study">
+<meta property="og:description" content="How a personal money tracker was built in about sixteen weeks: one number for what is still free to spend this month, an assistant that never calculates, and money logic kept in the database. All screens use invented data.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mkemalkahraman.github.io/masraf-case-study/">
+<meta property="og:image" content="https://mkemalkahraman.github.io/masraf-case-study/img/og-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three phone screens of the Masraf app: overview, assistant and yearly payments calendar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mkemalkahraman.github.io/masraf-case-study/img/og-v2.png">
+<link rel="canonical" href="https://mkemalkahraman.github.io/masraf-case-study/">
+<title>Masraf: a personal money tracker (case study)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700&display=swap">
+<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="ortak.css">
+<script src="ortak.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <section>
+    <div class="hero">
+      <div>
+        <p class="label">Case study · Web app</p>
+        <h1>Masraf</h1>
+        <p class="note">("Expense" in Turkish)</p>
+        <p class="lead">A personal money tracker that lives on a phone's home screen. It answers one question first: how much can I still spend this month?</p>
+        <ul class="chips"><li>Next.js 16</li><li>React 19</li><li>TypeScript (strict)</li><li>Supabase · Postgres</li><li>Claude API</li></ul>
+      </div>
+      <div class="stage">
+        <figure class="phone"><img src="img/overview-v2.webp" width="780" height="1688" alt="Overview screen: this month's free-to-spend amount on a dark green card, upcoming card payment and subscription, short notes"></figure>
+        <figure class="phone"><img src="img/katip-answer-v2.webp" width="780" height="1688" alt="In-app assistant answering where the month's money went, by category"></figure>
+        <figure class="phone"><img src="img/yearly-v2.webp" width="780" height="1688" alt="Twelve-month list of large yearly payments with a suggested monthly set-aside"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stats">
+      <div><b>2,400+</b><span>automated unit tests, no network needed</span></div>
+      <div><b>400+</b><span>database tests, run on Postgres 16</span></div>
+      <div><b>113</b><span>releases in about 16 weeks</span></div>
+      <div><b>35</b><span>database migrations</span></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">Why I built it</p>
+    <h2>Spreadsheets could not answer the question I kept asking</h2>
+    <p>Most money apps tell you what you spent. I wanted to know <b>what I can still spend</b>, in a household with two credit cards, overdraft accounts, a loan, instalment purchases and subscriptions that renew on different days. A spreadsheet needed hand-editing every week and never knew a card's due date.</p>
+    <p>So I made the app around that one question and let everything else (accounts, instalments, reminders, charts) serve it. It runs on my own phone every day, which keeps the feature list honest.</p>
+  </section>
+
+  <section>
+    <div class="row">
+      <div class="text">
+        <p class="label">Overview</p>
+        <h2>One number before anything else</h2>
+        <p>The top card shows what is left to spend this month. It starts from cash plus savings that earn interest every day, and subtracts the card bills due this month, the loan instalments and the subscriptions still to be charged. It also shows the figure you would have if you paid only the card minimums.</p>
+        <ul class="points">
+          <li>Upcoming card payments and subscriptions sit directly under the number</li>
+          <li>Amounts are hidden every time the app opens; one tap reveals them</li>
+          <li>The month card compares spending with the same days of last month, so a half-finished month is never compared with a whole one</li>
+        </ul>
+        <p class="note" style="margin-top:18px">The app is in Turkish. "Bu ay serbest" means "free this month". "Yaklaşanlar" means "upcoming". "Notlar" means "notes".</p>
+      </div>
+      <div class="shots">
+        <figure class="phone"><img src="img/overview-v2.webp" width="780" height="1688" loading="lazy" alt="Overview with the free-to-spend card, a minimum-payment figure and a small spending trend line"><figcaption>The overview</figcaption></figure>
+        <figure class="phone"><img src="img/month-v2.webp" width="780" height="1688" loading="lazy" alt="Month card with spending by category, a comparison with last month and the latest transactions"><figcaption>The month card</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row flip">
+      <div class="text">
+        <p class="label">Accounts</p>
+        <h2>Cards, overdrafts, a loan and savings in one list</h2>
+        <p>Each account type behaves the way its bank does. Credit cards track debt and remaining limit, overdraft accounts spend cash first and debt second, loans count down their instalments, and savings that earn daily interest count as spendable money while pension and fund balances stay out of it.</p>
+        <ul class="points">
+          <li>Statement amount, minimum payment and due date per card</li>
+          <li>Weekend and public-holiday rules move due dates the way banks do</li>
+          <li>Tap a row to open details in a bottom sheet</li>
+        </ul>
+        <p class="note" style="margin-top:18px">"Hesaplar" means "accounts". "Kredi kartları" means "credit cards". "Son ödeme" means "due date". "Kalan" means "remaining".</p>
+      </div>
+      <div class="shots"><figure class="phone one"><img src="img/accounts-v2.webp" width="780" height="1688" loading="lazy" alt="Accounts grouped into credit cards and overdraft accounts, with debt, remaining limit and due dates"><figcaption>Accounts, grouped by type</figcaption></figure></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row">
+      <div class="text">
+        <p class="label">Analysis</p>
+        <h2>Where did it go?</h2>
+        <p>Pick a month and see its spending sorted by size, with each category's share and how it compares with the previous month. A toggle switches between the month a purchase was made and the month its card payment lands, which matters as soon as instalments exist.</p>
+        <ul class="points">
+          <li>An instalment purchase counts in full in the month it was made, or month by month as it is paid</li>
+          <li>A small chart shows the monthly trend</li>
+          <li>Spending can be exported as a spreadsheet file</li>
+        </ul>
+        <p class="note" style="margin-top:18px">"Analiz" means "analysis". "Nereye gitti?" means "Where did it go?". "Alım ayına göre" means "by purchase month". "Ödeme ayına göre" means "by payment month".</p>
+      </div>
+      <div class="shots"><figure class="phone one"><img src="img/analysis-v2.webp" width="780" height="1688" loading="lazy" alt="Analysis screen with month chips, a total for the month and a category breakdown"><figcaption>One month, by category</figcaption></figure></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row flip">
+      <div class="text">
+        <p class="label">Add</p>
+        <h2>Four ways in, one thumb</h2>
+        <p>Type an amount, scan a receipt, record a payment between accounts, or log a fuel stop. Accounts and categories are large tap targets, the last account is remembered, and a warning appears if the amount is more than the card's remaining limit.</p>
+        <ul class="points">
+          <li>Receipt photos are read by a vision model; a person confirms before saving</li>
+          <li>Fuel entries keep litres, price per litre and odometer, and feed the vehicle screen</li>
+          <li>Designed at 390 px wide: every control is at least 44 px tall, with no sideways scroll</li>
+        </ul>
+        <p class="note" style="margin-top:18px">"Elle gir" means "enter by hand". "Fiş okut" means "scan a receipt". "Ödeme" means "payment". "Yakıt" means "fuel".</p>
+      </div>
+      <div class="shots"><figure class="phone one"><img src="img/add-v2.webp" width="780" height="1688" loading="lazy" alt="Add screen with an amount field, a grid of accounts and a date choice"><figcaption>Adding an expense</figcaption></figure></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row">
+      <div class="text">
+        <p class="label">Subscriptions</p>
+        <h2>The yearly bills that arrive without warning</h2>
+        <p>Monthly or yearly, charged to cards or accounts. Yearly items appear 30 days before renewal with a "renew?" prompt, and a twelve-month list adds up insurance, annual fees and vehicle tax so the month they hit is no surprise.</p>
+        <ul class="points">
+          <li>It suggests how much to set aside per month for the big ones</li>
+          <li>Amounts that are not known yet are shown as unknown, never guessed</li>
+        </ul>
+        <p class="note" style="margin-top:18px">"Abonelikler" means "subscriptions". "Büyük ödemeler" means "large payments". "Yıllık" means "yearly". "Tutar yok" means "no amount".</p>
+      </div>
+      <div class="shots">
+        <figure class="phone"><img src="img/subs-v2.webp" width="780" height="1688" loading="lazy" alt="Subscriptions list with the monthly total and upcoming renewals, including one salary entry"><figcaption>Subscriptions</figcaption></figure>
+        <figure class="phone"><img src="img/yearly-v2.webp" width="780" height="1688" loading="lazy" alt="Large payments over the next twelve months with a suggested monthly set-aside"><figcaption>The next twelve months</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row flip">
+      <div class="text">
+        <p class="label">Assistant</p>
+        <h2>Ask in plain language, get numbers you can trust</h2>
+        <p>Kâtip ("the scribe"), the in-app assistant, answers questions about the user's own accounts: spending, statements, upcoming payments, net worth. It is rule-based first. The language model only helps classify a sentence the rules cannot parse, and it never computes a figure.</p>
+        <ul class="points">
+          <li>The server calculates every number from the database</li>
+          <li>It can draft an entry, but only the user saves it; it cannot delete anything</li>
+          <li>The model never sees amounts or balances, only the typed sentence</li>
+          <li>A daily cap keeps the language-model cost predictable</li>
+          <li>Sentences it fails to understand are logged anonymously so the rules can be extended by hand. It does not learn on its own</li>
+        </ul>
+        <p class="note" style="margin-top:18px">"Sor" means "ask". "Notlar" means "notes". "Ekstre" means "statement". "Saymadıklarım" means "what I did not count".</p>
+      </div>
+      <div class="shots">
+        <figure class="phone"><img src="img/katip-answer-v2.webp" width="780" height="1688" loading="lazy" alt="Assistant listing the month's spending by category and comparing it with last month"><figcaption>A spending question</figcaption></figure>
+        <figure class="phone"><img src="img/katip-card-v2.webp" width="780" height="1688" loading="lazy" alt="Assistant showing a credit card's statement, minimum payment and a note on what it cannot see"><figcaption>A card statement, with its limits</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">Themes</p>
+    <h2>Three moods, none of them pitch black</h2>
+    <p>A light paper theme, a warm mid-dark theme and a plum theme. Colours are defined once as tokens, a lint rule rejects raw colour values, and animations play once and respect the reduced-motion setting.</p>
+    <div class="shots three" style="margin-top:28px">
+      <figure class="phone"><img src="img/overview-v2.webp" width="780" height="1688" loading="lazy" alt="Overview in the light theme"><figcaption>Light</figcaption></figure>
+      <figure class="phone"><img src="img/overview-dark-v2.webp" width="780" height="1688" loading="lazy" alt="Overview in the warm dark theme"><figcaption>Warm dark</figcaption></figure>
+      <figure class="phone"><img src="img/overview-plum-v2.webp" width="780" height="1688" loading="lazy" alt="Overview in the plum theme"><figcaption>Plum</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="lessons">
+    <p class="label">Lessons</p>
+    <h2>What actually went wrong</h2>
+    <div class="cards">
+      <div class="card"><p class="label">Money input</p><h3>A comma that silently changed the amount</h3><p>A number field dropped the Turkish decimal comma, so <code>12.345,67</code> was saved as <code>12,35</code>. It was caught during real use.</p><p class="lesson">Amount fields are now text inputs with their own parser, and a test covers every format.</p></div>
+      <div class="card"><p class="label">Proof, not trust</p><h3>Matching the bank to the kuruş</h3><p>Daily savings interest was reproduced from a formula and checked against seven days of real bank statements until the totals matched exactly. When the bank changed its rate, the difference showed up the same week.</p><p class="lesson">A formula is only finished when it matches a source you did not write.</p></div>
+      <div class="card"><p class="label">Silent failure</p><h3>Pop-ups that had no background</h3><p>A styling class that was never defined produced no CSS and no error, so dialogs had no background.</p><p class="lesson">The build now fails when a class has no style behind it.</p></div>
+      <div class="card"><p class="label">Cost</p><h3>Twelve requests where one was needed</h3><p>The notes card fired a dozen parallel AI requests while data was still loading. The request log found it, not the code.</p><p class="lesson">Count calls before you pay per call. The card now waits for the data and shares one request.</p></div>
+      <div class="card"><p class="label">Bad data</p><h3>A damaged row that looked like zero</h3><p>If the database ever returned a broken value, such as "NaN" instead of a number, the app could show a total of zero as if it were true. Zero looks fine, so nobody would notice.</p><p class="lesson">Every database answer is now checked against its expected shape. A broken row is left out with a visible warning, and a broken summary says "unreadable" instead of showing a number.</p></div>
+      <div class="card"><p class="label">Privacy</p><h3>An error report that could not be trusted to stay clean</h3><p>Errors from the phone are sent to the server for repair work. The first design masked amounts and names in the message text. A review from a second AI model showed that names and web-address parts could still slip through.</p><p class="lesson">The final version never copies text from the error. The message is built only from fixed phrases written in advance, plus error type, app version, screen name and time.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">Under the hood</p>
+    <h2>The parts that are not on screen</h2>
+    <div class="cards">
+      <div class="card"><h3>Money logic lives in the database</h3><p>Every balance change goes through a Postgres function in a single transaction. The browser never calculates a balance, and an audit function can prove the stored totals match the ledger.</p></div>
+      <div class="card"><h3>Security on the server</h3><p>Row-level security on every table, no anonymous access, email one-time-code sign-in, a hashed on-device PIN that signs out after five misses, and security headers. Hiding something on screen is never the protection.</p></div>
+      <div class="card"><h3>Tested without a network</h3><p>Pure helpers for dates, instalments, statements and the assistant's sentences are covered by unit tests. The SQL has its own suite that CI runs against Postgres 16 on every change, and a few browser tests drive the real screens against a fake server. The build also fails on raw colours and on files over 500 lines.</p></div>
+      <div class="card"><h3>Careful with AI and privacy</h3><p>Bank statement PDFs go only to Claude, never to a free-tier model that may be reviewed by people. The assistant sends the user's sentence, not their figures. Card numbers, expiry dates and CVVs are deliberately never stored.</p></div>
+      <div class="card"><h3>Backups with a restore path</h3><p>A weekly encrypted backup is emailed to the owner, and a restore screen opens it with the passphrase. A backup that cannot be restored is not a backup.</p></div>
+      <div class="card"><h3>Errors and bad data</h3><p>Phone errors reach the server as a small technical card, only when signed in, with limits per page, hour and day, and are deleted after 90 days. Database answers are checked before they reach a screen. Notifications show no amounts on the lock screen.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">Timeline</p>
+    <h2>About sixteen weeks, in eight steps</h2>
+    <ol class="timeline">
+      <li><b>22 Aug 2026</b><span>The first version in the repository: manual entry, debts and a vehicle.</span></li>
+      <li><b>Sep to 9 Oct</b><span>Money logic moved into the database, tests and continuous integration added. Version 2.0: instalments and card statements calculated on the server, email-code sign-in and a hashed PIN.</span></li>
+      <li><b>12 to 14 Oct</b><span>Loans, savings interest, income and salary handling, a new identity with a warmer palette and three themes.</span></li>
+      <li><b>20 to 30 Oct</b><span>Encrypted weekly backups, the in-app assistant and its notes, a morning summary email, yearly subscriptions and the twelve-month list of large payments.</span></li>
+      <li><b>3 Nov</b><span>The code base reorganised by feature, with a build check on file size.</span></li>
+      <li><b>2 Dec</b><span>Phone notification: at most one a day, nothing on days with nothing due, no amounts on the lock screen.</span></li>
+      <li><b>12 Dec</b><span>Spending trend chart, category badges and spreadsheet export.</span></li>
+      <li><b>14 to 15 Dec</b><span>The daily summary email was switched off because the notification was enough. A code-health pass, then phone errors reported to the server and database answers checked before display (version 2.53).</span></li>
+    </ol>
+  </section>
+
+  <section id="about">
+    <p class="label">About</p>
+    <h2>Who did what</h2>
+    <p>Product decisions, the real-world money rules and the testing on a real phone are mine. The code was written together with Claude, in short branches with tests and a changelog for every release.</p>
+    <p class="note">Every screen on this page uses invented names and amounts. The app's interface is in Turkish because it was built for a Turkish household and Turkish banks; Turkish labels are explained next to each screen.</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <nav aria-label="Case studies">
+      <a href="https://mkemalkahraman.github.io/sevkiyatdefteri-case-study/">Sevkiyat Defteri</a>
+      <a href="https://mkemalkahraman.github.io/fisasistan-case-study/">FişAsistan</a>
+      <a href="https://mkemalkahraman.github.io/masraf-case-study/" aria-current="page">Masraf</a>
+      <a href="https://mkemalkahraman.github.io/ayizi-case-study/">Ayİzi</a>
+    </nav>
+    Masraf case study · No source code is published · All data shown is invented
+  </div>
+</footer>
+</body>
+</html>

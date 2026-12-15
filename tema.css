@@ -1,0 +1,8 @@
+/* Masraf: koyu yeşil cüzdan, siyah telefon çerçevesi. Yalnız bu dosya projeye özeldir. */
+:root {
+  --bg: #f2f5f4; --surface: #ffffff; --ink: #142320; --muted: #566763; --line: #d9e1df; --accent: #0f766e; --accent-soft: #dff1ee; --phone: #16201e; --shadow: 0 20px 44px -20px rgba(8, 20, 18, 0.45);
+  --radius: 18px; --radius-chip: 999px; --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --display-weight: 800; --body: "DM Sans", "Segoe UI", system-ui, sans-serif; --mono: "DM Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1514; --surface: #162120; --ink: #e8f0ee; --muted: #9db0ab; --line: #27373a; --accent: #4fd1c0; --accent-soft: #12302d; --phone: #2b3a38; --shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.75); color-scheme: dark; }
+}
